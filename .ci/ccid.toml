@@ -1,0 +1,37 @@
+schema = 1
+project = "ccdy"
+
+[render]
+render_schema = 3
+
+# On every commit: the module files agree with their checksums (every module of go.mod is fetched and compared with go.sum) and the
+# Go source is formatted. The build and its checks (static, version, plugin present, no build path) run when a release is made.
+[checks.modules]
+kind = "commands"
+commands = [["go", "mod", "verify"], ["bash", "-c", "test -z \"$(gofmt -l .)\""]]
+
+[jobs.verify]
+scheduler = "forgejo"
+runs_on = "linux"
+checks = ["modules"]
+workflow = "ci"
+command = ["ccid:run-declared-checks"]
+
+# The release is one static Linux binary (x86_64): Caddy with the Sablier plugin, plus SHA256SUMS, built only when a release is dispatched.
+[checks.release-build]
+kind = "commands"
+commands = [["bash", ".ci/release-build.sh"]]
+# never cached: a cached check sees only its declared environment, and the release run hands over CCID_RELEASE_*
+cache = false
+
+[release]
+kind = "binary"
+version = "package.json"
+platforms = ["linux-x86_64"]
+build = ["release-build"]
+
+[runtime]
+# the Go toolchain (go.mod names the exact version; Go fetches that official toolchain itself)
+tools = ["go"]
+
+[toolchain]

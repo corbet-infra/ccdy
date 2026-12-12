@@ -1,0 +1,6 @@
+{
+  "name": "ccdy",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Caddy with the Sablier plugin, built as one static Linux binary. This file carries the release version of the package; the Caddy and plugin versions are pinned in go.mod."
+}
