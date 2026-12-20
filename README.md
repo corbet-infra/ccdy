@@ -18,8 +18,8 @@ forge's release page. It is built from the tagged commit by `.ci/release-build.s
 The version of the release is the one in `package.json`; it does not follow Caddy's.
 
 ```
-caddy-sablier-v0.1.0-x86_64-unknown-linux-musl version
-caddy-sablier-v0.1.0-x86_64-unknown-linux-musl list-modules
+caddy-sablier-v0.1.1-x86_64-unknown-linux-musl version
+caddy-sablier-v0.1.1-x86_64-unknown-linux-musl list-modules
 ```
 
 ## Build by hand
