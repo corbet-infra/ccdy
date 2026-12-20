@@ -12,9 +12,12 @@ git -C "$root" archive HEAD | tar -x -C "$work"
 cd "$work"
 caddy_version=$(sed -n 's#^\tgithub.com/caddyserver/caddy/v2 v\(.*\)$#\1#p' go.mod)
 [ -n "$caddy_version" ] || { echo "go.mod names no Caddy version" >&2; exit 1; }
-go_version=$(sed -n 's#^go \([0-9][0-9.]*\)$#\1#p' go.mod)
-[ -n "$go_version" ] || { echo "go.mod names no Go version" >&2; exit 1; }
-# The official Go toolchain of exactly that version builds, whatever go is on PATH: Go fetches it itself (checked against
+# go.mod's toolchain line names the toolchain when present; else its go line, which must then be a full release
+# (go1.26 is a language version, not a downloadable toolchain).
+go_toolchain=$(sed -n 's#^toolchain go\([0-9][0-9.]*\)$#\1#p' go.mod)
+go_version=${go_toolchain:-$(sed -n 's#^go \([0-9][0-9.]*\)$#\1#p' go.mod)}
+[[ $go_version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "go.mod names no full Go release (toolchain goX.Y.Z, or go X.Y.Z): '$go_version'" >&2; exit 1; }
+# The official Go toolchain of exactly that release builds, whatever go is on PATH: Go fetches it itself (checked against
 # the Go checksum database). A distribution's toolchain may differ from upstream; Nixpkgs' patches the standard library to
 # read /etc/services, /etc/protocols, mime.types and the zoneinfo from /nix/store paths, which the binary then carries.
 export GOTOOLCHAIN="go${go_version}"
